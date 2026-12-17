@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Puzzle Arcade</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1523;--panel:#172438;--panel2:#203149;--line:#30435d;--text:#f4f7fb;--muted:#a9b8ca;--accent:#6ee7c2;--blue:#4388e8;--gold:#ffd166;--danger:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2c496c 0,var(--bg) 60%);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.app{width:min(100%,760px);margin:auto;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+header{padding:22px 4px 16px;text-align:center}.eyebrow{font-size:.72rem;letter-spacing:.16em;font-weight:900;color:var(--accent)}h1{font-size:clamp(2rem,8vw,3rem);line-height:1.05;margin:7px 0}.tagline{color:var(--muted);margin:0}
+.topstats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0 18px}.stat{background:#111d2e;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}.stat small{color:var(--muted);font-size:.72rem}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}.tab{border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--muted);padding:11px 5px;font-size:.83rem;font-weight:750}.tab span{display:block;font-size:1.3rem;margin-bottom:2px}.tab.active{background:#244a70;border-color:#4c91d9;color:#fff}
+.panel{background:rgba(23,36,56,.96);border:1px solid var(--line);border-radius:22px;padding:clamp(14px,4vw,22px);box-shadow:0 20px 60px #0003}.gamehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.gamehead h2{font-size:1.3rem;margin:0}.pill{background:#102c35;color:var(--accent);border-radius:99px;padding:5px 10px;font-size:.75rem;font-weight:800}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:9px;background:#0e1928;border-radius:17px;max-width:460px;margin:0 auto}.tile{aspect-ratio:1;border:0;border-radius:12px;background:linear-gradient(145deg,#438be9,#245da8);color:white;font-size:clamp(1.25rem,6vw,2rem);font-weight:850;box-shadow:inset 0 1px #ffffff35,0 4px 10px #0003}.tile.empty{background:#1a2a40;box-shadow:inset 0 0 0 2px #2d4059;cursor:default}.tile:disabled{opacity:1}
+.actions{display:flex;gap:9px;margin-top:14px}.btn{border:0;border-radius:12px;padding:12px 14px;background:#344a66;color:white;font-weight:800;flex:1}.btn.primary{background:var(--accent);color:#09251e}.btn:active,.tab:active{transform:scale(.98)}
+.status{text-align:center;color:var(--accent);font-weight:750;min-height:28px;margin:13px 0 0}.hint{text-align:center;color:var(--muted);font-size:.82rem;margin:5px 0 0}
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:460px;margin:auto}.memory-card{aspect-ratio:1;border:1px solid #405574;border-radius:14px;background:linear-gradient(145deg,#2d4665,#1c2c43);color:white;font-size:clamp(1.4rem,7vw,2.2rem);font-weight:800}.memory-card.open,.memory-card.matched{background:#174b4a;border-color:#3bb69c}.memory-card.matched{opacity:.65}
+.wordbox{text-align:center;padding:22px 12px}.scramble{font-size:clamp(2rem,10vw,3.5rem);letter-spacing:.18em;font-weight:900;color:var(--gold);margin:8px}.wordinput{width:100%;max-width:360px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0e1928;color:white;font-size:1.1rem;text-align:center;text-transform:uppercase;outline:none}.wordinput:focus{border-color:var(--accent)}
+.sudoku{display:grid;grid-template-columns:repeat(9,1fr);max-width:460px;margin:auto;border:2px solid #8aa2bd;border-radius:5px;overflow:hidden}.sudoku input{width:100%;aspect-ratio:1;min-width:0;border:1px solid #34465e;background:#101d2e;color:white;text-align:center;font-size:clamp(.8rem,4vw,1.2rem);padding:0;border-radius:0}.sudoku input.given{background:#253951;color:#a9c9f2;font-weight:900}.sudoku input:nth-child(3n){border-right:2px solid #8aa2bd}.sudoku input:nth-child(n+19):nth-child(-n+27),.sudoku input:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #8aa2bd}
+footer{text-align:center;color:#8092a8;font-size:.75rem;padding:18px 4px}
+@media(max-width:390px){.app{padding-left:10px;padding-right:10px}.tabs{gap:5px}.tab{font-size:.72rem;padding:9px 2px}.board,.memory-grid{gap:6px}.tile{border-radius:9px}.panel{border-radius:17px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="eyebrow">YOUR DAILY BRAIN BREAK</div><h1>🧩 Puzzle Arcade</h1><p class="tagline">Four quick games. One place to play.</p></header>
+<div class="topstats">
+ <div class="stat"><b id="played">0</b><small>GAMES PLAYED</small></div>
+ <div class="stat"><b id="wins">0</b><small>GAMES WON</small></div>
+ <div class="stat"><b id="streak">0</b><small>WIN STREAK</small></div>
+</div>
+<nav class="tabs" aria-label="Choose a game">
+ <button class="tab active" data-game="slide"><span>🔢</span>Slide</button>
+ <button class="tab" data-game="memory"><span>🧠</span>Memory</button>
+ <button class="tab" data-game="word"><span>🔤</span>Word</button>
+ <button class="tab" data-game="sudoku"><span>🔲</span>Sudoku</button>
+</nav>
+<main class="panel">
+ <div class="gamehead"><h2 id="gameTitle">Sliding Numbers</h2><span class="pill" id="level">LEVEL 1</span></div>
+ <section id="slideGame">
+  <div class="topstats"><div class="stat"><b id="slideMoves">0</b><small>MOVES</small></div><div class="stat"><b id="slideTime">00:00</b><small>TIME</small></div><div class="stat"><b id="slideBest">—</b><small>BEST</small></div></div>
+  <div class="board" id="slideBoard" aria-label="Sliding puzzle board"></div>
+  <div class="actions"><button class="btn primary" id="slideNew">↻ New puzzle</button><button class="btn" id="slideReset">Reset</button></div>
+  <p class="status" id="slideStatus">Tap a tile beside the empty space.</p><p class="hint">Also works with your keyboard arrow keys.</p>
+ </section>
+ <section id="memoryGame" hidden>
+  <div class="topstats"><div class="stat"><b id="memMoves">0</b><small>TURNS</small></div><div class="stat"><b id="memTime">00:00</b><small>TIME</small></div><div class="stat"><b id="memPairs">0/8</b><small>PAIRS</small></div></div>
+  <div class="memory-grid" id="memoryBoard"></div>
+  <div class="actions"><button class="btn primary" id="memNew">↻ New game</button></div><p class="status" id="memStatus">Find all matching pairs.</p>
+ </section>
+ <section id="wordGame" hidden>
+  <div class="topstats"><div class="stat"><b id="wordScore">0</b><small>SCORE</small></div><div class="stat"><b id="wordRound">1</b><small>ROUND</small></div><div class="stat"><b id="wordBest">0</b><small>BEST</small></div></div>
+  <div class="wordbox"><div class="hint">Unscramble this word</div><div class="scramble" id="scramble">RTAES</div><input class="wordinput" id="wordInput" placeholder="Type your answer" autocomplete="off" autocapitalize="characters" maxlength="14"><div class="actions"><button class="btn primary" id="wordCheck">Check answer</button><button class="btn" id="wordSkip">Skip</button></div></div>
+  <p class="status" id="wordStatus">You’ve got this!</p>
+ </section>
+ <section id="sudokuGame" hidden>
+  <div class="topstats"><div class="stat"><b id="sudLevel">Easy</b><small>DIFFICULTY</small></div><div class="stat"><b id="sudFilled">0/81</b><small>FILLED</small></div><div class="stat"><b id="sudErrors">0</b><small>CHECK ERRORS</small></div></div>
+  <div class="sudoku" id="sudokuBoard"></div>
+  <div class="actions"><button class="btn primary" id="sudNew">New puzzle</button><button class="btn" id="sudCheck">Check</button></div>
+  <p class="status" id="sudStatus">Fill each row, column and 3×3 box with 1–9.</p>
+ </section>
+</main>
+<footer>Made for mobile and desktop · Your stats stay on this device</footer>
+</div>
+<script>
+(()=> {
+ const $=id=>document.getElementById(id);
+ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+ let stats=load('arcadeStats',{played:0,wins:0,streak:0});
+ function drawStats(){$('played').textContent=stats.played;$('wins').textContent=stats.wins;$('streak').textContent=stats.streak;store('arcadeStats',stats)}
+ function winGame(){stats.played++;stats.wins++;stats.streak++;drawStats()}
+ function countGame(){stats.played++;stats.streak=0;drawStats()}
+ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchGame(b.dataset.game)));
+ function switchGame(g){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.game===g));['slide','memory','word','sudoku'].forEach(x=>$(x+'Game').hidden=x!==g);$('gameTitle').textContent={slide:'Sliding Numbers',memory:'Memory Match',word:'Word Scramble',sudoku:'Sudoku'}[g];$('level').textContent={slide:'LEVEL 1',memory:'LEVEL 1',word:'DAILY WORDS',sudoku:'CLASSIC'}[g]}
+ const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+ // Sliding puzzle
+ const solved=Array.from({length:16},(_,i)=>(i+1)%16);let slide=[...solved],sm=0,st=0,stimer=null,sStarted=false,sDone=false,sBest=load('slideBest',0);
+ $('slideBest').textContent=sBest||'—';
+ const adj=(a,b)=>Math.abs((a/4|0)-(b/4|0))+Math.abs(a%4-b%4)===1;
+ function slideRender(){let el=$('slideBoard');el.innerHTML='';slide.forEach((v,i)=>{let b=document.createElement('button');b.className='tile'+(!v?' empty':'');b.textContent=v||'';b.disabled=!v||sDone;b.setAttribute('aria-label',v?'Move tile '+v:'Empty space');b.onclick=()=>slideMove(i);el.append(b)})}
+ function slideStats(){$('slideMoves').textContent=sm;$('slideTime').textContent=fmt(st)}
+ function slideStop(){clearInterval(stimer);stimer=null}
+ function slideStart(){if(sStarted)return;sStarted=true;stimer=setInterval(()=>{st++;$('slideTime').textContent=fmt(st)},1000)}
+ function slideMove(i){let z=slide.indexOf(0);if(sDone||!adj(i,z))return;slideStart();[slide[i],slide[z]]=[slide[z],slide[i]];sm++;slideStats();slideRender();if(slide.every((v,j)=>v===solved[j])){sDone=true;slideStop();if(!sBest||sm<sBest){sBest=sm;store('slideBest',sBest);$('slideBest').textContent=sBest}winGame();$('slideStatus').textContent=`🎉 Solved in ${sm} moves and ${fmt(st)}!`}else $('slideStatus').textContent='Good move — keep going!'}
+ function slideNew(){slide=[...solved];let prev=-1;for(let n=0;n<230;n++){let z=slide.indexOf(0),opts=slide.map((_,i)=>i).filter(i=>adj(i,z)&&i!==prev),p=opts[Math.random()*opts.length|0];[slide[z],slide[p]]=[slide[p],slide[z]];prev=z}sm=0;st=0;sStarted=false;sDone=false;slideStop();slideStats();slideRender();$('slideStatus').textContent='New puzzle ready!'}
+ $('slideNew').onclick=slideNew;$('slideReset').onclick=()=>{slide=[...solved];sm=0;st=0;sStarted=false;sDone=false;slideStop();slideStats();slideRender();$('slideStatus').textContent='Board reset.'};
+ document.addEventListener('keydown',e=>{if($('slideGame').hidden)return;let z=slide.indexOf(0),r=z/4|0,c=z%4,t=-1;if(e.key==='ArrowUp'&&r<3)t=z+4;if(e.key==='ArrowDown'&&r>0)t=z-4;if(e.key==='ArrowLeft'&&c<3)t=z+1;if(e.key==='ArrowRight'&&c>0)t=z-1;if(t>=0){e.preventDefault();slideMove(t)}});
+ // Memory match
+ const emojis=['🍎','🚀','🐼','🌈','⚽','🎸','🍕','🦋'];let cards=[],first=null,lock=false,turns=0,pairs=0,mt=0,mtimer=null,mstarted=false;
+ function memoryNew(){clearInterval(mtimer);cards=[...emojis,...emojis].sort(()=>Math.random()-.5);first=null;lock=false;turns=0;pairs=0;mt=0;mstarted=false;$('memMoves').textContent=0;$('memTime').textContent='00:00';$('memPairs').textContent='0/8';$('memStatus').textContent='Find all matching pairs.';memoryRender()}
+ function memoryRender(){let el=$('memoryBoard');el.innerHTML='';cards.forEach((v,i)=>{let b=document.createElement('button');b.className='memory-card';let open=b.dataset.open==='1';if(v===null){b.classList.add('matched');b.textContent='✓';b.disabled=true}else{b.textContent='❔';b.setAttribute('aria-label','Hidden card');b.onclick=()=>flip(i,b)}el.append(b)})}
+ function flip(i,b){if(lock||cards[i]===null||b.classList.contains('open'))return;if(!mstarted){mstarted=true;mtimer=setInterval(()=>{$('memTime').textContent=fmt(++mt)},1000)}b.classList.add('open');b.textContent=cards[i];if(first===null){first={i,b};return}turns++;$('memMoves').textContent=turns;let a=first;first=null;lock=true;if(cards[a.i]===cards[i]){cards[a.i]=null;cards[i]=null;pairs++;$('memPairs').textContent=pairs+'/8';a.b.classList.add('matched');b.classList.add('matched');a.b.textContent=b.textContent='✓';a.b.disabled=b.disabled=true;lock=false;if(pairs===8){clearInterval(mtimer);winGame();$('memStatus').textContent=`🏆 Perfect! Completed in ${turns} turns.`}}else{setTimeout(()=>{a.b.classList.remove('open');b.classList.remove('open');a.b.textContent=b.textContent='❔';lock=false},750)}}
+ $('memNew').onclick=()=>{countGame();memoryNew()};memoryNew();
+ // Word scramble
+ const words=['PLANET','GARDEN','PUZZLE','BRIGHT','ORANGE','POCKET','STREAM','CASTLE','SILVER','JUNGLE','ROCKET','MIRROR','BANANA','MARKET','WINTER','CAMERA','FRIEND','FLOWER','BUTTON','CANDLE'];let answer='',wscore=0,wround=1,wbest=load('wordBest',0);
+ function scrambleWord(){answer=words[Math.random()*words.length|0];let s=answer.split('');do{s.sort(()=>Math.random()-.5)}while(s.join('')===answer);$('scramble').textContent=s.join(' ');$('wordInput').value='';$('wordInput').focus();$('wordRound').textContent=wround}
+ function wordCheck(){let v=$('wordInput').value.trim().toUpperCase();if(v===answer){wscore++;wround++;$('wordScore').textContent=wscore;$('wordRound').textContent=wround;if(wscore>wbest){wbest=wscore;store('wordBest',wbest);$('wordBest').textContent=wbest}$('wordStatus').textContent='✨ Correct! Next word coming up.';scrambleWord()}else $('wordStatus').textContent='Not quite — try again!'}
+ $('wordCheck').onclick=wordCheck;$('wordInput').addEventListener('keydown',e=>{if(e.key==='Enter')wordCheck()});$('wordSkip').onclick=()=>{wround++;$('wordStatus').textContent='The answer was '+answer+'. Try the next one!';scrambleWord()};$('wordBest').textContent=wbest;scrambleWord();
+ // Sudoku: playable generated puzzle, solution and checks
+ const puzzle=[
+ [5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],
+ [8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],
+ [0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]];
+ const solution=[
+ [5,3,4,6,7,8,9,1,2],[6,7,2,1,9,5,3,4,8],[1,9,8,3,4,2,5,6,7],
+ [8,5,9,7,6,1,4,2,3],[4,2,6,8,5,3,7,9,1],[7,1,3,9,2,4,8,5,6],
+ [9,6,1,5,3,7,2,8,4],[2,8,7,4,1,9,6,3,5],[3,4,5,2,8,6,1,7,9]];
+ let sud=[...Array(9)].map((_,r)=>[...puzzle[r]]),errors=0;
+ function sudokuNew(){sud=puzzle.map(r=>[...r]);errors=0;$('sudErrors').textContent=0;$('sudStatus').textContent='Fill the empty cells, then check your answers.';sudokuRender()}
+ function sudokuRender(){let el=$('sudokuBoard');el.innerHTML='';let filled=0;sud.forEach((row,r)=>row.forEach((v,c)=>{let inp=document.createElement('input');inp.inputMode='numeric';inp.maxLength=1;inp.value=v||'';inp.setAttribute('aria-label',`Row ${r+1}, column ${c+1}`);if(puzzle[r][c]){inp.readOnly=true;inp.classList.add('given')}else{inp.addEventListener('input',()=>{let n=inp.value.replace(/[^1-9]/g,'').slice(-1);inp.value=n;sud[r][c]=Number(n)||0;$('sudFilled').textContent=sud.flat().filter(Boolean).length+'/81'})}if(v)filled++;el.append(inp)}));$('sudFilled').textContent=filled+'/81'}
+ $('sudNew').onclick=sudokuNew;$('sudCheck').onclick=()=>{errors=0;let complete=true;for(let r=0;r<9;r++)for(let c=0;c<9;c++){if(!sud[r][c])complete=false;else if(sud[r][c]!==solution[r][c])errors++} $('sudErrors').textContent=errors;if(!errors&&complete){$('sudStatus').textContent='🏆 Sudoku solved!';winGame()}else $('sudStatus').textContent=errors?`${errors} incorrect cell(s). Keep trying!`:'Looking good — fill the remaining cells.'};sudokuNew();
+ drawStats();slideNew();
+})();
+</script>
+</body>
+</html>
